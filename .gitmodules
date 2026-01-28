@@ -1,0 +1,3 @@
+[submodule "llm-r-skills"]
+	path = llm-r-skills
+	url = git@github.com:jsperger/llm-r-skills.git

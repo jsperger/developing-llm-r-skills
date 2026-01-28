@@ -4,16 +4,50 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-This is a Claude Code plugin providing skills for R programming. Skills are markdown files containing domain knowledge that help Claude work with R-specific tools and patterns.
+This is a test harness for developing the `llm-r-skills` Claude Code plugin. The plugin itself is included as a git submodule.
 
 ## Repository Structure
+
+- `llm-r-skills/` - **Git submodule** containing the plugin (separate repo)
+- `CLAUDE.md` - Instructions for this test harness
+
+### Plugin structure (inside `llm-r-skills/`)
 
 - `skills/` - Skill definitions organized by topic, each containing a `SKILL.md` file and optional reference files
 - `hooks/` - PostToolUse hooks for automatic R code formatting and linting
 - `scripts/` - Shell scripts for formatting (`air`) and linting (`lintr`)
 - `.lsp.json` - R language server configuration (diagnostics disabled to use hooks instead)
 
+## Submodule Workflow
+
+**IMPORTANT: The `main` branch of `llm-r-skills` is protected. Always work on a feature branch.**
+
+When working on the plugin:
+```bash
+# Ensure you're on the development branch (not main)
+git -C llm-r-skills checkout lsp-revisions
+
+# Or create a new feature branch
+git -C llm-r-skills checkout -b feature/my-feature
+
+# After making changes, commit within the submodule
+git -C llm-r-skills add <files>
+git -C llm-r-skills commit -m "message"
+git -C llm-r-skills push
+
+# Then update the test harness to track the new commit
+git add llm-r-skills
+git commit -m "Update plugin submodule"
+```
+
+Never commit directly to `main` in the submodule.
+
 ## Development Commands
+
+### Test the plugin
+```bash
+claude --plugin-dir ./llm-r-skills
+```
 
 ### Format R files
 ```bash
@@ -22,13 +56,14 @@ air format <file.R>
 
 ### Lint R files
 ```bash
-./scripts/lint_r_file.sh <file.R>
-./scripts/lint_r_package.sh  # lint entire package
+./llm-r-skills/scripts/lint_r_file.sh <file.R>
+./llm-r-skills/scripts/lint_r_package.sh  # lint entire package
 ```
 
-### Run plugin locally
+### Lint shell scripts
+After modifying any bash script, run shellcheck:
 ```bash
-claude --plugin-dir /path/to/llm-r-skills
+shellcheck <script.sh>
 ```
 
 ## Hooks Behavior
